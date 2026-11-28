@@ -23,7 +23,7 @@ Then run **Import from Zotero**, search, tick the items you want, choose an impo
 
 | Command | What it does |
 | --- | --- |
-| Import from Zotero | Search your library (and group libraries), tick items, import them. Also in the ribbon. |
+| Import from Zotero | Search your library (and group libraries) 50 results at a time with **Load more**, tick items, import them. Also in the ribbon. |
 | Update this note from Zotero | Re-imports the item behind the current note. |
 | Update all Zotero notes | Re-imports every note that has `zotero-key` and `zotero-library`. |
 | Insert citation | Pandoc citation, formatted citation or link to the note, from your cite formats. |
@@ -45,7 +45,7 @@ Then run **Import from Zotero**, search, tick the items you want, choose an impo
 
 **Backups and confirmation.** Before updating, Zotero Relay shows each note with how many sections it keeps and how many annotations it adds. The previous version is saved to `.zotero-relay/backups` (last 5 per note; change the folder in settings). Batch imports end with a summary ("Imported 3 notes · 12 annotations · 2 persist blocks kept") and a result per item.
 
-**Import date.** The last line of each note is `%% Import Date: <date> %%` (Zotero Integration's `Export Date` is read too). It feeds `lastImportDate`, and only moves forward after a successful write.
+**Import date.** The last line of each note is `%% Import Date: <date> %%` (Zotero Integration's `Export Date` is read too). It feeds `lastImportDate`, and only moves forward after a successful write. Re-importing a note whose content hasn't changed just moves the date forward, with no backup or confirmation needed.
 
 **Properties.** The template's properties are refreshed on every import. Properties you added yourself (such as `status` or `rating`) are kept.
 
@@ -138,7 +138,7 @@ Inline `[@` autocomplete, extracting image and ink annotations as images, live s
 
 ## Development
 
-`npm install`, then `npm run build` (plain `tsc`, no bundler) or `npm test` to build and run the golden template fixtures against real Nunjucks, plus the preservation, identity, connection and end-to-end import tests. With Zotero open and local access on, `node test/live.js` runs read-only checks against your own library.
+`npm install`, then `npm run build` (plain `tsc`, no bundler) or `npm test` to build and run the golden template fixtures against real Nunjucks, plus the preservation, identity, connection and end-to-end import tests. With Zotero open and local access on, `node test/live.js` runs read-only checks against your own library, and `node test/live-e2e.js [path/to/literature-matrix/main.js]` imports, edits, breaks, moves and re-imports notes in a temporary vault through the real plugin.
 
 ## License
 

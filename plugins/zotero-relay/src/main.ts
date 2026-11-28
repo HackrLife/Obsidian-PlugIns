@@ -1964,14 +1964,23 @@ export class ZoteroClient {
 	}
 
 	async search(lib: Library, query: string): Promise<ZItem[]> {
-		const items = await this.getJson<ZItem[]>(`${this.prefix(lib)}/items/top`, {
+		return (await this.searchPage(lib, query, 0)).items;
+	}
+
+	/** One page of search results (50 by default) and where the next page starts, if there is one. */
+	async searchPage(lib: Library, query: string, start: number, limit = 50): Promise<{ items: ZItem[]; total: number; next: number | null }> {
+		const res = await this.request(`${this.prefix(lib)}/items/top`, {
 			q: query,
 			qmode: "titleCreatorYear",
-			limit: 50,
+			limit,
+			start: start || undefined,
 			sort: query ? undefined : "dateModified",
 			direction: query ? undefined : "desc",
 		});
-		return items.filter((i) => !["attachment", "note", "annotation"].includes(i.data.itemType));
+		const page = JSON.parse(res.text) as ZItem[];
+		const total = Number(res.headers["total-results"]) || 0;
+		const next = page.length === limit && start + limit < total ? start + limit : null;
+		return { items: page.filter((i) => !["attachment", "note", "annotation"].includes(i.data.itemType)), total, next };
 	}
 
 	async searchEverything(lib: Library, query: string): Promise<ZItem[]> {
@@ -2976,8 +2985,16 @@ export default class ZoteroRelayPlugin extends Plugin {
 
 	private async writePlanned(p: PlannedNote): Promise<ItemResult> {
 		const base = { title: p.title, path: p.path, annotations: p.stats.annotationsAdded, blocksKept: p.stats.blocksKept };
-		if (p.unchanged) return { ...base, status: "unchanged", annotations: 0, blocksKept: 0, message: "Already up to date." };
 		try {
+			if (p.unchanged && p.file && p.old !== null) {
+				// Nothing but the import date changes, so there's nothing to back up or confirm.
+				const old = p.old;
+				await this.app.vault.process(p.file, (data) => {
+					if (data !== old) throw new Error("The note changed while it was being imported, so it was left as it is. Try again.");
+					return p.content;
+				});
+				return { ...base, status: "unchanged", annotations: 0, blocksKept: 0, message: "Already up to date; import date updated." };
+			}
 			if (p.file && p.old !== null) {
 				const old = p.old;
 				await this.backup(p.file, old);
@@ -3712,17 +3729,30 @@ class SearchModal extends Modal {
 		this.timer = window.setTimeout(() => void this.search(), 300);
 	}
 
-	private async search(): Promise<void> {
+	private shown = 0;
+	private nextStart: number | null = null;
+	private moreBtn: HTMLButtonElement | null = null;
+
+	private async search(more = false): Promise<void> {
 		if (!this.client) return;
-		const generation = ++this.generation;
+		const generation = more ? this.generation : ++this.generation;
 		const query = this.inputEl.value.trim();
 		this.statusEl.removeClass("zotero-relay-error");
-		this.statusEl.setText(query ? "Searching…" : "Loading recent items…");
+		if (!more) this.statusEl.setText(query ? "Searching…" : "Loading recent items…");
+		if (this.moreBtn) this.moreBtn.disabled = true;
 		try {
-			const items = await this.client.search(this.lib, query);
+			const page = await this.client.searchPage(this.lib, query, more ? this.nextStart ?? 0 : 0);
 			if (generation !== this.generation) return;
-			this.statusEl.setText(items.length ? (query ? `${plural(items.length, "result")}${items.length === 50 ? " (first 50)" : ""}` : "Recently modified") : "Nothing found.");
-			this.render(items);
+			if (!more) {
+				this.listEl.empty();
+				this.shown = 0;
+			}
+			this.nextStart = page.next;
+			this.shown += page.items.length;
+			this.render(page.items);
+			const counted = page.total > this.shown && query ? `${this.shown} of ${page.total} results` : plural(this.shown, "result");
+			this.statusEl.setText(this.shown ? (query ? counted : "Recently modified") : "Nothing found.");
+			this.renderMore();
 		} catch (e) {
 			if (generation !== this.generation) return;
 			this.statusEl.setText(errorMessage(e));
@@ -3730,8 +3760,15 @@ class SearchModal extends Modal {
 		}
 	}
 
+	private renderMore(): void {
+		this.moreBtn?.remove();
+		this.moreBtn = null;
+		if (this.nextStart === null) return;
+		this.moreBtn = this.listEl.createEl("button", { cls: "zotero-relay-more", text: "Load more" });
+		this.moreBtn.addEventListener("click", () => void this.search(true));
+	}
+
 	private render(items: ZItem[]): void {
-		this.listEl.empty();
 		for (const item of items) {
 			const id = `${libraryTag(this.lib)}|${item.key}`;
 			const row = this.listEl.createDiv({ cls: "zotero-relay-result" });

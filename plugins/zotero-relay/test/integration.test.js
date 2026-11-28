@@ -178,7 +178,11 @@ test("import, edit, move, re-import: personal text kept, no duplicates, backups 
 	// Importing again from search finds the moved note by identity; nothing changes.
 	results = await run(["AAAA1111"]);
 	assert.deepEqual(results.map((r) => [r.status, r.path]), [["unchanged", "Reading/Doe 2021 residual.md"]]);
-	assert.equal(v.get("Reading/Doe 2021 residual.md"), v2, "unchanged notes aren't rewritten, so the import date stays");
+	const v3 = v.get("Reading/Doe 2021 residual.md");
+	assert.equal(relay.stripImportFooters(v3), relay.stripImportFooters(v2), "only the import date changes");
+	assert.ok(relay.parseImportFooter(v3).isSameOrAfter(relay.parseImportFooter(v2)));
+	assert.equal(plugin.confirms.length, 1, "no confirmation when only the date changes");
+	assert.equal([...v.hidden.keys()].filter((k) => k.startsWith(".zotero-relay/backups/Reading__")).length, 1, "and no extra backup");
 	assert.equal(v.getMarkdownFiles?.length, undefined);
 	assert.equal([...v.files.keys()].filter((p) => p.endsWith(".md")).length, 1);
 });
