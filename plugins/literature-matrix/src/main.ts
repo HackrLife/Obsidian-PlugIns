@@ -95,6 +95,15 @@ function formatValue(value: unknown): string {
 	return "";
 }
 
+/**
+ * Removes Obsidian comments (`%% … %%`, including persist markers such as `%% begin notes %%`)
+ * so a section that only holds comments counts as empty. An unclosed `%%` hides the rest of the
+ * section, as it does in Obsidian. `%%` inside code fences and inline code is left alone.
+ */
+export function stripComments(text: string): string {
+	return text.replace(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)|%%[\s\S]*?(?:%%|$)/g, (match: string, code: string | undefined) => code ?? "");
+}
+
 /** A section counts as filled when its heading exists and has text under it. */
 function isFilled(row: PaperRow, column: SectionColumn): boolean {
 	const match = row.sections[column.label];
@@ -249,7 +258,7 @@ export default class LiteratureMatrixPlugin extends Plugin {
 						break;
 					}
 				}
-				const text = content.slice(heading.position.end.offset, end).trim();
+				const text = stripComments(content.slice(heading.position.end.offset, end)).trim();
 				sections[column.label] = { heading: heading.heading, text };
 			});
 
