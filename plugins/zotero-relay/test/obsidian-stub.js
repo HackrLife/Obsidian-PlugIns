@@ -12,6 +12,16 @@ class Base {
 const stub = {
 	App: Base,
 	Editor: Base,
+	Component: Base,
+	ItemView: Base,
+	WorkspaceLeaf: Base,
+	MarkdownRenderer: { render: async () => {} },
+	debounce: (fn) => fn,
+	setIcon: () => {},
+	getAllTags: (cache) => {
+		const tags = cache?.frontmatter?.tags;
+		return (Array.isArray(tags) ? tags : tags ? [tags] : []).map((t) => (String(t).startsWith("#") ? String(t) : `#${t}`));
+	},
 	FuzzySuggestModal: Base,
 	MarkdownView: Base,
 	Modal: Base,
