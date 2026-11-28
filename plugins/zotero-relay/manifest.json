@@ -1,0 +1,9 @@
+{
+	"id": "zotero-relay",
+	"name": "Zotero Relay",
+	"version": "1.0.0",
+	"minAppVersion": "1.7.2",
+	"description": "Import Zotero literature notes on desktop and mobile, with tested Zotero Integration template compatibility and protected personal sections.",
+	"author": "Dev Das",
+	"isDesktopOnly": false
+}

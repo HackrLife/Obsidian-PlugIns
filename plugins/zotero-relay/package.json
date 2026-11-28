@@ -1,0 +1,26 @@
+{
+	"name": "zotero-relay",
+	"version": "1.0.0",
+	"description": "Import Zotero literature notes on desktop and mobile, with tested Zotero Integration template compatibility and protected personal sections.",
+	"main": "main.js",
+	"private": true,
+	"scripts": {
+		"build": "tsc -p . && node -e \"require('fs').copyFileSync('build/main.js','main.js')\"",
+		"typecheck": "tsc -p . --noEmit",
+		"test": "npm run build && node --test test/*.test.js"
+	},
+	"keywords": [
+		"obsidian-plugin",
+		"research",
+		"zotero",
+		"literature-notes",
+		"citations"
+	],
+	"author": "Dev Das",
+	"license": "MIT",
+	"devDependencies": {
+		"nunjucks": "^3.2.4",
+		"obsidian": "latest",
+		"typescript": "~6.0.3"
+	}
+}
