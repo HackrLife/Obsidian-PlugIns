@@ -112,7 +112,8 @@ function makeZotero() {
 		if (m) {
 			const start = Number(u.searchParams.get("start") || 0);
 			const limit = Number(u.searchParams.get("limit") || 100);
-			const all = children.get(m[1]) ?? [];
+			// Like Zotero's local API: annotations only come back when itemType=annotation is asked for.
+			const all = (children.get(m[1]) ?? []).filter((c) => (c.data.itemType === "annotation") === (u.searchParams.get("itemType") === "annotation"));
 			return { status: 200, headers: { "total-results": String(all.length) }, text: JSON.stringify(all.slice(start, start + limit)) };
 		}
 		m = /^\/users\/0\/items\/([A-Z0-9]{8})$/.exec(p);

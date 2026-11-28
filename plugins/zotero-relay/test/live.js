@@ -104,6 +104,56 @@ const check = (label, ok, detail = "") => {
 	console.log(`     citekeys: native ${citekeys.native}, Extra ${citekeys.extra}, item key ${citekeys["item-key"]} · ${withPdf} with a PDF · ${withNotes} with child notes · ${annotations} annotations`);
 	check("PDF attachments resolve to local paths", tops.length === 0 || withPdf > 0);
 
+	// Annotations and citekeys, when the library has them
+	const annotated = [];
+	const extraKeyed = [];
+	for (const item of tops) {
+		const bundle = await relay.fetchItemBundle(client, lib, item.key, "", "en-US", collections);
+		const data = relay.buildTemplateData({ lib, ...bundle, webUserId: "", importDate: moment(), lastImportDate: null, isFirstImport: true, textCleanup: false, htmlToMd: stub.htmlToMarkdown });
+		if (data.annotations.length) annotated.push({ item, bundle, data });
+		if (data.citekeySource === "extra") extraKeyed.push(data);
+	}
+	// Annotations on any attachment, including standalone PDFs that can't be imported as items.
+	const allAnnotations = await client.getAll(`/users/0/items`, { itemType: "annotation" });
+	const byAttachment = new Map();
+	for (const a of allAnnotations) byAttachment.set(a.data.parentItem, (byAttachment.get(a.data.parentItem) ?? 0) + 1);
+	for (const [att, n] of byAttachment) {
+		const plain = await client.children(lib, att);
+		const fetched = await client.annotations(lib, att);
+		check(`annotations on ${att} are fetched (${n} in the library)`, fetched.length === n, `plain /children returns ${plain.filter((c) => c.data.itemType === "annotation").length}`);
+		const parent = big.find((i) => i.key === att)?.data.parentItem;
+		if (!parent) console.log(`     ${att} is a standalone PDF with no parent item, so its ${n} annotations can't be imported until it has one`);
+	}
+	if (!annotated.length) console.log("     (no annotations on importable items: annotation checks skipped)");
+	for (const { item, bundle, data } of annotated) {
+		const anns = data.annotations;
+		const label = `${item.key} (${anns.length} annotations)`;
+		const raw = [...bundle.annotations.values()].flat().filter((a) => a.data.itemType === "annotation");
+		check(`${label}: every annotation from Zotero is in the data`, raw.length === anns.length, `${raw.length} from Zotero`);
+		const sortKeys = anns.map((a) => raw.find((r) => r.key === a.key).data.annotationSortIndex);
+		check(`${label}: ordered by page then position`, sortKeys.every((k, i) => i === 0 || sortKeys[i - 1] <= k));
+		const colored = anns.filter((a) => a.color);
+		check(`${label}: colour categories`, colored.every((a) => a.colorCategory), [...new Set(colored.map((a) => `${a.color}→${a.colorCategory}`))].join(", "));
+		check(`${label}: pages and page labels`, anns.every((a) => a.page === null || (a.page >= 1 && a.pageLabel)), [...new Set(anns.map((a) => a.pageLabel))].slice(0, 8).join(" "));
+		check(`${label}: desktop URIs open the annotation`, anns.every((a) => /^zotero:\/\/open-pdf\/library\/items\/[A-Z0-9]{8}\?(page=\d+&)?annotation=[A-Z0-9]{8}$/.test(a.desktopURI)));
+		check(`${label}: dates are moments`, anns.every((a) => moment.isMoment(a.date) && a.date.isValid()));
+		console.log(`     types: ${[...new Set(anns.map((a) => a.type))].join(", ")}; first: “${(anns[0].annotatedText || anns[0].comment).slice(0, 60)}”`);
+		const halfway = anns.map((a) => a.date.valueOf()).sort((a, b) => a - b)[Math.floor(anns.length / 2)];
+		const after = await engine.renderString('{{ annotations | filterby("date", "dateafter", since) | length }}', { annotations: anns, since: moment(halfway) });
+		check(`${label}: filterby dateafter`, Number(after) === anns.filter((a) => a.date.valueOf() > halfway).length, `${after} after the median date`);
+		// Re-import twice with personal text: no duplicates, text kept.
+		const persist1 = { existing: new Map(), used: new Set() };
+		const v1 = relay.composeNote(engine.render(tpl, data, persist1), null, new Map(), persist1.used, relay.identityOf(lib, bundle.item, ""), moment()).content;
+		const edited = v1.replace("%% begin findings %%\n\n%% end findings %%", "%% begin findings %%\nMy finding.\n%% end findings %%");
+		const blocks = relay.parsePersistBlocks(edited);
+		const persist2 = { existing: blocks, used: new Set() };
+		const v2 = relay.composeNote(engine.render(tpl, { ...data, isFirstImport: false }, persist2), edited, blocks, persist2.used, relay.identityOf(lib, bundle.item, ""), moment()).content;
+		const dupes = anns.filter((a) => (v2.split(`annotation=${a.key})`).length - 1) !== 1);
+		check(`${label}: re-import keeps personal text, each annotation once`, /My finding\./.test(v2) && !dupes.length, dupes.length ? `${dupes.length} duplicated or missing` : "");
+	}
+	if (!extraKeyed.length) console.log("     (no Citation Key lines in Extra: Extra citekey check skipped)");
+	for (const d of extraKeyed) check(`citekey from Extra: ${d.key} → ${d.citekey}`, d.citekey && d.citekey !== d.key && relay.cleanNotePath(`Literature/${d.citekey}.md`) === `Literature/${d.citekey}.md`);
+
 	// Formatting styles
 	const keys = tops.slice(0, 5).map((i) => i.key);
 	for (const style of ["apa", "chicago-author-date", "ieee"]) {

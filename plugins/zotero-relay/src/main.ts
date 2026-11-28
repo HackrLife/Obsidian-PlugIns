@@ -2003,6 +2003,14 @@ export class ZoteroClient {
 		return this.getAll<ZItem>(`${this.prefix(lib)}/items/${encodeURIComponent(key)}/children`, {});
 	}
 
+	/**
+	 * Annotations on an attachment. Zotero's local API leaves annotations out of /children
+	 * unless itemType=annotation is asked for, so it always is.
+	 */
+	async annotations(lib: Library, attachmentKey: string): Promise<ZItem[]> {
+		return this.getAll<ZItem>(`${this.prefix(lib)}/items/${encodeURIComponent(attachmentKey)}/children`, { itemType: "annotation" });
+	}
+
 	async collections(lib: Library): Promise<Map<string, string>> {
 		const list = await this.getAll<{ key: string; data: { name: string } }>(`${this.prefix(lib)}/collections`, {});
 		return new Map(list.map((c) => [c.key, c.data.name]));
@@ -2386,7 +2394,7 @@ export async function fetchItemBundle(client: ZoteroClient, lib: Library, key: s
 	await Promise.all(
 		children
 			.filter((c) => c.data.itemType === "attachment" && READER_TYPES.includes(str(c.data.contentType)))
-			.map(async (att) => annotations.set(att.key, await client.children(lib, att.key))),
+			.map(async (att) => annotations.set(att.key, await client.annotations(lib, att.key))),
 	);
 	return { item, children, annotations, collections };
 }
