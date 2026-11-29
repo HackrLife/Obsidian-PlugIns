@@ -829,8 +829,11 @@ function toMoment(v: unknown): Moment | null {
 		const loose = moment(text, LOOSE_DATE_FORMATS, "en", true);
 		return loose.isValid() ? loose : null;
 	}
-	const m = moment(v as Date);
-	return m.isValid() ? m : null;
+	if (v instanceof Date || typeof v === "number") {
+		const m = moment(v);
+		return m.isValid() ? m : null;
+	}
+	return null;
 }
 
 type FilterFn = (this: Interpreter, input: unknown, args: unknown[], kwargs: Record<string, unknown>, line: number) => unknown;
@@ -973,7 +976,10 @@ export const FILTERS: Record<string, FilterFn> = {
 	},
 	list(v, _a, _k, line) {
 		if (typeof v === "string") return v.split("");
-		if (Array.isArray(v)) return v;
+		if (Array.isArray(v)) {
+			const items: unknown[] = v;
+			return items;
+		}
 		if (isPlainObject(v)) return Object.entries(v).map(([key, value]) => ({ key, value }));
 		throw new TemplateError("list filter: type not iterable", line, "filter list");
 	},
@@ -1438,12 +1444,12 @@ function compare(op: string, a: unknown, b: unknown): boolean {
 	switch (op) {
 		case "==":
 			// Nunjucks compiles == to JavaScript's loose equality.
-			// eslint-disable-next-line eqeqeq
+			// eslint-disable-next-line eqeqeq -- Nunjucks compiles == to loose equality, so templates rely on it
 			return a == b;
 		case "===":
 			return a === b;
 		case "!=":
-			// eslint-disable-next-line eqeqeq
+			// eslint-disable-next-line eqeqeq -- Nunjucks compiles != to loose inequality, so templates rely on it
 			return a != b;
 		case "!==":
 			return a !== b;
@@ -1758,7 +1764,7 @@ export function cleanNotePath(rendered: string): string {
 		.split("/")
 		.map((seg) =>
 			seg
-				// eslint-disable-next-line no-control-regex
+				// eslint-disable-next-line no-control-regex -- control characters are illegal in file names and must be stripped
 				.replace(/[:*?"<>|\u0000-\u001f]/g, "")
 				.replace(/\s+/g, " ")
 				.replace(/^[\s.]+/, "")
@@ -3342,7 +3348,7 @@ export default class ZoteroRelayPlugin extends Plugin {
 		}
 		const candidates = this.app.vault.getFiles().filter((f) => f.extension === "json");
 		if (!candidates.length) {
-			new Notice("Zotero Integration's settings weren't found. Copy its data.json (from .obsidian/plugins/obsidian-zotero-desktop-connector) into this vault, then run the migration again.", 15000);
+			new Notice(`Zotero Integration's settings weren't found. Copy its data.json (from ${this.app.vault.configDir}/plugins/obsidian-zotero-desktop-connector) into this vault, then run the migration again.`, 15000);
 			return;
 		}
 		new Notice("Pick the copy of Zotero Integration's data.json in this vault.", 6000);
@@ -4132,7 +4138,7 @@ class MigrationModal extends Modal {
 			.setName("Add the formats")
 			.setDesc("Merge keeps your current formats and adds these alongside. Replace swaps your formats for these.")
 			.addButton((b) => b.setButtonText("Merge").onClick(() => void this.apply("merge")))
-			.addButton((b) => b.setButtonText("Replace").setWarning().onClick(() => void this.apply("replace")));
+			.addButton((b) => b.setButtonText("Replace").onClick(() => void this.apply("replace")));
 
 		contentEl.createEl("h3", { text: "Existing notes" });
 		const l = this.links;
