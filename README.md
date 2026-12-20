@@ -56,6 +56,10 @@ The publish workflow needs one repository secret, `PUBLISH_TOKEN`: a fine-graine
 - Names and descriptions never contain "Obsidian" or "plugin".
 - Plugins work offline unless the feature needs the network, and never send notes anywhere without saying so in the README.
 
+## About this work
+
+Built by Dev Das as a personal project, on my own time and equipment. It is not connected to or endorsed by any employer. It runs on your own files and data; nothing is collected.
+
 ## License
 
 MIT © Dev Das. Each plugin carries its own `LICENSE`.
