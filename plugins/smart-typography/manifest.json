@@ -1,7 +1,7 @@
 {
 	"id": "smart-typography",
 	"name": "Smart Typography",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"minAppVersion": "1.13.0",
 	"description": "Type curly quotes, dashes and ellipses as you write, with a toggle per rule.",
 	"author": "Dev Das",

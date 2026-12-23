@@ -1,7 +1,7 @@
 {
 	"id": "file-colours",
 	"name": "File Colours",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"minAppVersion": "1.13.0",
 	"description": "Give files and folders a colour dot in the file explorer and tabs.",
 	"author": "Dev Das",

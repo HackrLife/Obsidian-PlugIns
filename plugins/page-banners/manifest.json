@@ -1,7 +1,7 @@
 {
 	"id": "page-banners",
 	"name": "Page Banners",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"minAppVersion": "1.13.0",
 	"description": "Show a banner image at the top of a note from a frontmatter key.",
 	"author": "Dev Das",

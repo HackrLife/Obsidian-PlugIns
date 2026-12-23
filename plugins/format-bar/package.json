@@ -1,6 +1,6 @@
 {
 	"name": "format-bar",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Add a clean formatting toolbar above the editor, with buttons you can reorder.",
 	"main": "main.js",
 	"private": true,

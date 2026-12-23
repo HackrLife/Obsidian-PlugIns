@@ -1,6 +1,6 @@
 {
 	"name": "image-tidy",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Resize, align, caption and zoom images from a small toolbar in the editor.",
 	"main": "main.js",
 	"private": true,

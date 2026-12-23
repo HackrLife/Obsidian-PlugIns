@@ -1,6 +1,6 @@
 {
 	"name": "smart-typography",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Type curly quotes, dashes and ellipses as you write, with a toggle per rule.",
 	"main": "main.js",
 	"private": true,

@@ -1,6 +1,6 @@
 {
 	"name": "word-count-reading-time",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Show words, characters and reading time for the open note in the status bar.",
 	"main": "main.js",
 	"private": true,
