@@ -1,0 +1,125 @@
+.file-colours-red,
+.file-colours-orange,
+.file-colours-yellow,
+.file-colours-green,
+.file-colours-teal,
+.file-colours-blue,
+.file-colours-purple,
+.file-colours-pink {
+	--file-colours-value: transparent;
+	background-color: var(--file-colours-value);
+}
+
+.file-colours-red {
+	--file-colours-value: #e5484d;
+}
+.file-colours-orange {
+	--file-colours-value: #f08a24;
+}
+.file-colours-yellow {
+	--file-colours-value: #e2b714;
+}
+.file-colours-green {
+	--file-colours-value: #3fa66a;
+}
+.file-colours-teal {
+	--file-colours-value: #20a7a7;
+}
+.file-colours-blue {
+	--file-colours-value: #3e82e6;
+}
+.file-colours-purple {
+	--file-colours-value: #8e63d9;
+}
+.file-colours-pink {
+	--file-colours-value: #e0569a;
+}
+
+.theme-dark .file-colours-red {
+	--file-colours-value: #f2686d;
+}
+.theme-dark .file-colours-orange {
+	--file-colours-value: #f7a04a;
+}
+.theme-dark .file-colours-yellow {
+	--file-colours-value: #eec83a;
+}
+.theme-dark .file-colours-green {
+	--file-colours-value: #5ac388;
+}
+.theme-dark .file-colours-teal {
+	--file-colours-value: #3cc3c3;
+}
+.theme-dark .file-colours-blue {
+	--file-colours-value: #629df2;
+}
+.theme-dark .file-colours-purple {
+	--file-colours-value: #a583e6;
+}
+.theme-dark .file-colours-pink {
+	--file-colours-value: #ec78b2;
+}
+
+.theme-light .file-colours-yellow {
+	--file-colours-value: #d0a30a;
+}
+
+.file-colours-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	margin-right: 7px;
+	flex: none;
+	vertical-align: middle;
+	box-shadow: 0 0 0 1px var(--background-modifier-border);
+}
+
+.file-colours-swatch {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	margin-right: 8px;
+	flex: none;
+	vertical-align: middle;
+}
+
+.file-colours-picker {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.file-colours-picker-row {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	min-height: 44px;
+	padding: 0 12px;
+	text-align: left;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+}
+
+.file-colours-picker-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.file-colours-picker-row.is-current {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+
+.file-colours-modal-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.file-colours-modal-buttons button {
+	min-height: 44px;
+	min-width: 88px;
+}

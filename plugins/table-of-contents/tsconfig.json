@@ -1,0 +1,1 @@
+{"compilerOptions":{"module":"ESNext","target":"ES2018","moduleResolution":"bundler","allowJs":false,"strict":true,"noImplicitAny":true,"strictNullChecks":true,"isolatedModules":true,"importHelpers":true,"lib":["DOM","ES2019"],"skipLibCheck":true,"types":["node"]},"include":["src/**/*.ts","tests/**/*.ts"]}

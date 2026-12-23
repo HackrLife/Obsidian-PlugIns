@@ -1,0 +1,194 @@
+/*
+ * Alignment and captions are applied by the plugin. It reads the link text that
+ * Obsidian keeps on each embed, then sets data attributes on the image. A
+ * caption is a small line placed right after the image, so it shows for plain
+ * images as well as embeds. Images without a size, alignment or caption in
+ * their link are never touched. Alignment is applied to the image only, so
+ * table cells and callouts keep their own layout.
+ */
+
+img.image-tidy-aligned {
+	display: block;
+}
+
+img.image-tidy-aligned[data-image-tidy-align="left"] {
+	margin-left: 0;
+	margin-right: auto;
+}
+
+img.image-tidy-aligned[data-image-tidy-align="center"] {
+	margin-left: auto;
+	margin-right: auto;
+}
+
+img.image-tidy-aligned[data-image-tidy-align="right"] {
+	margin-left: auto;
+	margin-right: 0;
+}
+
+.image-tidy-caption-line {
+	display: block;
+	margin: 2px 0 12px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	text-align: left;
+	user-select: text;
+}
+
+.image-tidy-caption-line[data-image-tidy-caption-align="center"] {
+	text-align: center;
+}
+
+.image-tidy-caption-line[data-image-tidy-caption-align="right"] {
+	text-align: right;
+}
+
+.image-tidy-toolbar {
+	position: fixed;
+	z-index: var(--layer-popover, 50);
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	color: var(--text-normal);
+	font-size: 12px;
+	white-space: nowrap;
+	max-width: calc(100vw - 8px);
+	overflow-x: auto;
+}
+
+.image-tidy-toolbar .image-tidy-btn {
+	min-height: 28px;
+	min-width: 28px;
+	padding: 4px 8px;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.image-tidy-toolbar .image-tidy-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.image-tidy-toolbar .image-tidy-btn.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-weight: 600;
+}
+
+.image-tidy-note {
+	padding: 0 8px;
+	color: var(--text-muted);
+}
+
+.image-tidy-sep {
+	display: inline-block;
+	width: 1px;
+	height: 18px;
+	margin: 0 4px;
+	background: var(--background-modifier-border);
+}
+
+@media (pointer: coarse) {
+	.image-tidy-toolbar .image-tidy-btn {
+		min-height: 44px;
+		min-width: 44px;
+		font-size: 14px;
+	}
+}
+
+.image-tidy-caption-modal .image-tidy-caption-input {
+	width: 100%;
+	min-height: 36px;
+}
+
+.image-tidy-modal-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.image-tidy-modal-buttons button {
+	min-height: 44px;
+	min-width: 44px;
+}
+
+.image-tidy-viewer {
+	width: 90vw;
+	max-width: 90vw;
+	height: 85vh;
+	max-height: 85vh;
+	background: var(--background-primary);
+	padding: 0;
+}
+
+.image-tidy-viewer .image-tidy-viewer-title {
+	display: none;
+}
+
+.image-tidy-viewer .modal-content {
+	position: relative;
+	height: 100%;
+	padding: 0;
+	margin: 0;
+	overflow: hidden;
+}
+
+.image-tidy-stage {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	touch-action: none;
+	cursor: grab;
+	background: var(--background-primary);
+}
+
+.image-tidy-viewer-img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	transform-origin: center center;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+.image-tidy-viewer-controls {
+	position: absolute;
+	left: 50%;
+	bottom: 16px;
+	transform: translateX(-50%);
+	display: flex;
+	gap: 6px;
+	padding: 4px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+}
+
+.image-tidy-viewer-controls button {
+	min-height: 44px;
+	min-width: 44px;
+}
+
+.image-tidy-setting-message {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	margin: -6px 0 8px;
+}
+
+.image-tidy-setting-message:empty {
+	display: none;
+}

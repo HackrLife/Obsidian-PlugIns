@@ -1,0 +1,23 @@
+.paste-as-table-notice {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+}
+
+.paste-as-table-notice .paste-as-table-action {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0 4px;
+	min-height: 44px;
+	min-width: 44px;
+	color: var(--interactive-accent);
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.paste-as-table-notice .paste-as-table-action:hover {
+	color: var(--interactive-accent-hover);
+}

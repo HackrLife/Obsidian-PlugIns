@@ -1,0 +1,9 @@
+{
+	"id": "highlighter",
+	"name": "Highlighter",
+	"version": "1.0.0",
+	"minAppVersion": "1.14.0",
+	"description": "Highlight in six colours with one key, label each colour, and list or copy every highlight in a note.",
+	"author": "Dev Das",
+	"isDesktopOnly": false
+}

@@ -1,0 +1,60 @@
+.columns-block {
+	margin: 0 0 1em;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 14px 16px;
+	--columns-gap: 20px;
+}
+
+.columns-block.columns-gap-small {
+	--columns-gap: 10px;
+}
+
+.columns-block.columns-gap-medium {
+	--columns-gap: 20px;
+}
+
+.columns-block.columns-gap-large {
+	--columns-gap: 32px;
+}
+
+.columns-grid {
+	display: grid;
+	grid-template-columns: var(--columns-template, minmax(0, 1fr) minmax(0, 1fr));
+	gap: var(--columns-gap);
+}
+
+.columns-col {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.columns-col > :first-child {
+	margin-top: 0;
+}
+
+.columns-col > :last-child {
+	margin-bottom: 0;
+}
+
+.columns-divider .columns-col:not(:last-child) {
+	border-right: 1px solid var(--background-modifier-border);
+	padding-right: var(--columns-gap);
+}
+
+.columns-note {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin-bottom: 8px;
+}
+
+.columns-stacked .columns-grid {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.columns-stacked.columns-divider .columns-col:not(:last-child) {
+	border-right: none;
+	padding-right: 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	padding-bottom: var(--columns-gap);
+}

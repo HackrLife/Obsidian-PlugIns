@@ -1,0 +1,189 @@
+.format-bar {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	padding: 6px 12px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	overflow: hidden;
+	flex: 0 0 auto;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.format-bar-strip {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex-wrap: nowrap;
+	min-width: 0;
+	width: 100%;
+}
+
+/* Held invisible only while buttons are measured, so nothing flashes. */
+.format-bar-measuring {
+	visibility: hidden;
+}
+
+.format-bar-btn {
+	min-width: 30px;
+	height: 30px;
+	padding: 0 7px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 5px;
+	color: var(--text-muted);
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	flex: 0 0 auto;
+	cursor: pointer;
+}
+
+.format-bar-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.format-bar-btn:focus-visible {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: -2px;
+}
+
+.format-bar-btn svg {
+	width: 16px;
+	height: 16px;
+}
+
+.format-bar-btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+	background: transparent;
+	color: var(--text-faint);
+}
+
+.format-bar-sep {
+	width: 1px;
+	height: 18px;
+	background: var(--background-modifier-border);
+	margin: 0 6px;
+	flex: 0 0 auto;
+}
+
+.format-bar-hidden {
+	display: none;
+}
+
+.format-bar-empty {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.format-bar-compact {
+	padding: 2px 8px;
+}
+
+.format-bar-compact .format-bar-btn {
+	min-width: 26px;
+	height: 26px;
+	padding: 0 4px;
+}
+
+.format-bar-compact .format-bar-sep {
+	margin: 0 3px;
+}
+
+/* Phones: scroll sideways, large tap targets, pinned to the top of the note pane */
+.is-mobile .format-bar {
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	padding: 4px 8px;
+}
+
+.is-mobile .format-bar-strip {
+	width: max-content;
+}
+
+.is-mobile .format-bar-btn {
+	min-width: 44px;
+	height: 44px;
+}
+
+.is-mobile .format-bar-btn svg {
+	width: 20px;
+	height: 20px;
+}
+
+.is-mobile .format-bar-more {
+	display: none;
+}
+
+/* Settings list */
+.format-bar-hint {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	margin-bottom: 8px;
+}
+
+.format-bar-list {
+	margin-bottom: 12px;
+}
+
+.format-bar-row {
+	padding: 6px 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	margin-bottom: 4px;
+	background: var(--background-secondary);
+}
+
+.format-bar-row .setting-item-name {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.format-bar-row.format-bar-dragging {
+	opacity: 0.5;
+}
+
+.format-bar-row.format-bar-drop-target {
+	border-color: var(--interactive-accent);
+}
+
+.format-bar-grip {
+	display: inline-flex;
+	color: var(--text-faint);
+	cursor: grab;
+}
+
+.is-mobile .format-bar-grip {
+	display: none;
+}
+
+.format-bar-grip svg,
+.format-bar-row-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+.format-bar-row-icon {
+	display: inline-flex;
+	width: 26px;
+	justify-content: center;
+	color: var(--text-muted);
+}
+
+.is-mobile .format-bar-move {
+	min-width: 44px;
+	min-height: 44px;
+}
+
+.is-mobile .format-bar-row .checkbox-container {
+	min-width: 44px;
+}

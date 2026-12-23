@@ -1,0 +1,10 @@
+.smart-typography-empty {
+	margin-top: 12px;
+	padding: 0 4px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.smart-typography-empty:empty {
+	display: none;
+}
