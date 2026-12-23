@@ -1,6 +1,6 @@
 {
 	"name": "file-colours",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Give files and folders a colour dot in the file explorer and tabs.",
 	"main": "main.js",
 	"private": true,

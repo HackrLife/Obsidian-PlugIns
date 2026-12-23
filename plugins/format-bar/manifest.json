@@ -1,8 +1,8 @@
 {
 	"id": "format-bar",
 	"name": "Format Bar",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
+	"version": "1.0.1",
+	"minAppVersion": "1.13.0",
 	"description": "Add a clean formatting toolbar above the editor, with buttons you can reorder.",
 	"author": "Dev Das",
 	"isDesktopOnly": false

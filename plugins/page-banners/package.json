@@ -1,6 +1,6 @@
 {
 	"name": "page-banners",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Show a banner image at the top of a note from a frontmatter key.",
 	"main": "main.js",
 	"private": true,

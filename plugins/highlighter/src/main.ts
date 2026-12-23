@@ -8,7 +8,8 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
+	SettingGroupItem,
 	TFile,
 	WorkspaceLeaf,
 	setIcon,
@@ -820,54 +821,67 @@ class HighlighterSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Default colour")
-			.setDesc("Used by the default colour command.")
-			.addDropdown((dd) => {
-				for (const c of COLOURS) dd.addOption(c.id, c.name);
-				dd.setValue(this.plugin.settings.defaultColour);
-				dd.onChange(async (value) => {
-					if (isColourId(value)) {
-						this.plugin.settings.defaultColour = value;
-						await this.plugin.saveSettings();
-					}
-				});
-			});
-
-		new Setting(containerEl)
-			.setName("Colour meanings")
-			.setDesc("Optional short label for each colour, up to 24 characters.")
-			.setHeading();
-
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const meaningItems: SettingGroupItem[] = [
+			{
+				name: "Labels",
+				desc: "Optional short label for each colour, up to 24 characters.",
+			},
+		];
 		for (const c of COLOURS) {
-			new Setting(containerEl)
-				.setName(colourById(c.id).name + " means")
-				.addText((text) => {
-					text.setPlaceholder(c.name);
-					text.inputEl.maxLength = 24;
-					text.inputEl.setAttr("aria-label", c.name + " meaning");
-					text.setValue(this.plugin.settings.meanings[c.id]);
-					text.onChange(async (value) => {
-						this.plugin.settings.meanings[c.id] = sanitizeMeaning(value);
-						await this.plugin.saveSettings();
+			meaningItems.push({
+				name: colourById(c.id).name + " means",
+				render: (setting) => {
+					setting.addText((text) => {
+						text.setPlaceholder(c.name);
+						text.inputEl.maxLength = 24;
+						text.inputEl.setAttr("aria-label", c.name + " meaning");
+						text.setValue(this.plugin.settings.meanings[c.id]);
+						text.onChange(async (value) => {
+							this.plugin.settings.meanings[c.id] = sanitizeMeaning(value);
+							await this.plugin.saveSettings();
+						});
 					});
-				});
+				},
+			});
 		}
 
-		new Setting(containerEl)
-			.setName("Add ribbon button")
-			.setDesc("Adds a button that opens the highlights panel.")
-			.addToggle((toggle) => {
-				toggle.setValue(this.plugin.settings.ribbon);
-				toggle.onChange(async (value) => {
-					this.plugin.settings.ribbon = value;
-					await this.plugin.saveSettings();
-					this.plugin.updateRibbon();
-				});
-			});
+		return [
+			{
+				name: "Default colour",
+				desc: "Used by the default colour command.",
+				render: (setting) => {
+					setting.addDropdown((dd) => {
+						for (const c of COLOURS) dd.addOption(c.id, c.name);
+						dd.setValue(this.plugin.settings.defaultColour);
+						dd.onChange(async (value) => {
+							if (isColourId(value)) {
+								this.plugin.settings.defaultColour = value;
+								await this.plugin.saveSettings();
+							}
+						});
+					});
+				},
+			},
+			{
+				type: "group",
+				heading: "Colour meanings",
+				items: meaningItems,
+			},
+			{
+				name: "Add ribbon button",
+				desc: "Adds a button that opens the highlights panel.",
+				render: (setting) => {
+					setting.addToggle((toggle) => {
+						toggle.setValue(this.plugin.settings.ribbon);
+						toggle.onChange(async (value) => {
+							this.plugin.settings.ribbon = value;
+							await this.plugin.saveSettings();
+							this.plugin.updateRibbon();
+						});
+					});
+				},
+			},
+		];
 	}
 }

@@ -7,7 +7,8 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
+	SettingGroupItem,
 	TAbstractFile,
 	TFile,
 	TFolder,
@@ -465,81 +466,96 @@ class FileColoursSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Show dots in file explorer")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showInExplorer)
-					.onChange(async (value) => {
-						this.plugin.settings.showInExplorer = value;
-						await this.plugin.saveSettings();
-						this.plugin.refreshAll();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Show dots on tabs")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showOnTabs)
-					.onChange(async (value) => {
-						this.plugin.settings.showOnTabs = value;
-						await this.plugin.saveSettings();
-						this.plugin.refreshAll();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Folder colour applies to files inside")
-			.setDesc("Files inherit the dot of their folder.")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.inheritFromFolder)
-					.onChange(async (value) => {
-						this.plugin.settings.inheritFromFolder = value;
-						await this.plugin.saveSettings();
-						this.plugin.refreshAll();
-					})
-			);
-
-		new Setting(containerEl).setName("Colour names").setHeading();
-
-		for (const key of COLOUR_KEYS) {
-			const setting = new Setting(containerEl);
-			setting.nameEl.createSpan({
-				cls: `file-colours-swatch file-colours-${key}`,
-			});
-			setting.nameEl.createSpan({ text: DEFAULT_NAMES[key] });
-			setting.addText((text) =>
-				text
-					.setPlaceholder(DEFAULT_NAMES[key])
-					.setValue(this.plugin.settings.names[key])
-					.onChange(async (value) => {
-						const trimmed = value.trim();
-						this.plugin.settings.names[key] =
-							trimmed === "" ? DEFAULT_NAMES[key] : trimmed;
-						await this.plugin.saveSettings();
-						this.plugin.refreshAll();
-					})
-			);
-		}
-
+	getSettingDefinitions(): SettingDefinitionItem[] {
 		const count = countColours(this.plugin.settings.colours);
-		new Setting(containerEl)
-			.setName("Clear all colours")
-			.setDesc(describeCount(count))
-			.addButton((button) =>
-				button
-					.setButtonText("Clear all")
-					.setWarning()
-					.setDisabled(count === 0)
-					.onClick(() => {
-						this.plugin.confirmClearAll(() => this.display());
+
+		const nameItems: SettingGroupItem[] = COLOUR_KEYS.map((key) => ({
+			name: DEFAULT_NAMES[key],
+			render: (setting) => {
+				setting.nameEl.prepend(
+					createSpan({
+						cls: `file-colours-swatch file-colours-${key}`,
 					})
-			);
+				);
+				setting.addText((text) =>
+					text
+						.setPlaceholder(DEFAULT_NAMES[key])
+						.setValue(this.plugin.settings.names[key])
+						.onChange(async (value) => {
+							const trimmed = value.trim();
+							this.plugin.settings.names[key] =
+								trimmed === "" ? DEFAULT_NAMES[key] : trimmed;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAll();
+						})
+				);
+			},
+		}));
+
+		return [
+			{
+				name: "Show dots in file explorer",
+				render: (setting) => {
+					setting.addToggle((toggle) =>
+						toggle
+							.setValue(this.plugin.settings.showInExplorer)
+							.onChange(async (value) => {
+								this.plugin.settings.showInExplorer = value;
+								await this.plugin.saveSettings();
+								this.plugin.refreshAll();
+							})
+					);
+				},
+			},
+			{
+				name: "Show dots on tabs",
+				render: (setting) => {
+					setting.addToggle((toggle) =>
+						toggle
+							.setValue(this.plugin.settings.showOnTabs)
+							.onChange(async (value) => {
+								this.plugin.settings.showOnTabs = value;
+								await this.plugin.saveSettings();
+								this.plugin.refreshAll();
+							})
+					);
+				},
+			},
+			{
+				name: "Folder colour applies to files inside",
+				desc: "Files inherit the dot of their folder.",
+				render: (setting) => {
+					setting.addToggle((toggle) =>
+						toggle
+							.setValue(this.plugin.settings.inheritFromFolder)
+							.onChange(async (value) => {
+								this.plugin.settings.inheritFromFolder = value;
+								await this.plugin.saveSettings();
+								this.plugin.refreshAll();
+							})
+					);
+				},
+			},
+			{
+				type: "group",
+				heading: "Colour names",
+				items: nameItems,
+			},
+			{
+				name: "Clear all colours",
+				desc: describeCount(count),
+				render: (setting) => {
+					setting.addButton((button) =>
+						button
+							.setButtonText("Clear all")
+							.setDestructive()
+							.setDisabled(count === 0)
+							.onClick(() => {
+								this.plugin.confirmClearAll(() => this.update());
+							})
+					);
+				},
+			},
+		];
 	}
 }

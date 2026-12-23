@@ -21,10 +21,6 @@
 	color: var(--text-error);
 }
 
-.toc-settings-note {
-	margin-bottom: 8px;
-}
-
 .toc-list {
 	margin: 0;
 	padding-left: 18px;

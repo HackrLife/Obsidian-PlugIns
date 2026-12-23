@@ -5,9 +5,9 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
 	TFile,
 	WorkspaceLeaf,
+	type SettingDefinitionItem,
 } from "obsidian";
 import {
 	DEFAULT_BANNER_SETTINGS,
@@ -785,68 +785,76 @@ class PageBannersSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Banner height")
-			.setDesc("How tall the banner is, in pixels.")
-			.addSlider((slider) =>
-				slider
-					.setLimits(80, 400, 10)
-					.setValue(this.plugin.settings.height)
-					.setDynamicTooltip()
-					.onChange(async (value) => {
-						this.plugin.settings.height = clampHeight(value);
-						await this.plugin.saveSettings();
-						this.plugin.refreshAll();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Default position")
-			.setDesc("Used when a note has no banner_y value, in percent.")
-			.addSlider((slider) =>
-				slider
-					.setLimits(0, 100, 1)
-					.setValue(this.plugin.settings.defaultPosition)
-					.setDynamicTooltip()
-					.onChange(async (value) => {
-						this.plugin.settings.defaultPosition = clampPosition(value);
-						await this.plugin.saveSettings();
-						this.plugin.refreshAll();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Show in editing view")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.showInEditing).onChange(async (value) => {
-					this.plugin.settings.showInEditing = value;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Show in reading view")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.showInReading).onChange(async (value) => {
-					this.plugin.settings.showInReading = value;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Rounded corners")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.rounded).onChange(async (value) => {
-					this.plugin.settings.rounded = value;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-				})
-			);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: "Banner height",
+				desc: "How tall the banner is, in pixels.",
+				render: (setting) => {
+					setting.addSlider((slider) =>
+						slider
+							.setLimits(80, 400, 10)
+							.setValue(this.plugin.settings.height)
+							.onChange(async (value) => {
+								this.plugin.settings.height = clampHeight(value);
+								await this.plugin.saveSettings();
+								this.plugin.refreshAll();
+							})
+					);
+				},
+			},
+			{
+				name: "Default position",
+				desc: "Used when a note has no banner_y value, in percent.",
+				render: (setting) => {
+					setting.addSlider((slider) =>
+						slider
+							.setLimits(0, 100, 1)
+							.setValue(this.plugin.settings.defaultPosition)
+							.onChange(async (value) => {
+								this.plugin.settings.defaultPosition = clampPosition(value);
+								await this.plugin.saveSettings();
+								this.plugin.refreshAll();
+							})
+					);
+				},
+			},
+			{
+				name: "Show in editing view",
+				render: (setting) => {
+					setting.addToggle((toggle) =>
+						toggle.setValue(this.plugin.settings.showInEditing).onChange(async (value) => {
+							this.plugin.settings.showInEditing = value;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAll();
+						})
+					);
+				},
+			},
+			{
+				name: "Show in reading view",
+				render: (setting) => {
+					setting.addToggle((toggle) =>
+						toggle.setValue(this.plugin.settings.showInReading).onChange(async (value) => {
+							this.plugin.settings.showInReading = value;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAll();
+						})
+					);
+				},
+			},
+			{
+				name: "Rounded corners",
+				render: (setting) => {
+					setting.addToggle((toggle) =>
+						toggle.setValue(this.plugin.settings.rounded).onChange(async (value) => {
+							this.plugin.settings.rounded = value;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAll();
+						})
+					);
+				},
+			},
+		];
 	}
 }

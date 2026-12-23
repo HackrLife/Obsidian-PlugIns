@@ -7,6 +7,7 @@ import {
 	Plugin,
 	PluginSettingTab,
 	Setting,
+	SettingDefinitionItem,
 	setIcon,
 } from "obsidian";
 import {
@@ -677,71 +678,92 @@ export default class FormatBarPlugin extends Plugin {
 
 class FormatBarSettingTab extends PluginSettingTab {
 	plugin: FormatBarPlugin;
+	/** The reorderable list element while the buttons setting is shown. */
+	private listEl: HTMLElement | null = null;
 
 	constructor(app: App, plugin: FormatBarPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Show toolbar")
-			.setDesc("Show the formatting toolbar above the editor.")
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.showToolbar).onChange(async (v) => {
-					this.plugin.settings.showToolbar = v;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-				}),
-			);
-
-		new Setting(containerEl)
-			.setName("Compact buttons")
-			.setDesc("Less padding between buttons.")
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.compact).onChange(async (v) => {
-					this.plugin.settings.compact = v;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-				}),
-			);
-
-		new Setting(containerEl)
-			.setName("Hide in reading view")
-			.setDesc(
-				"Hide the toolbar in reading view. When off, the toolbar stays visible there with its buttons greyed out.",
-			)
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.hideInReading).onChange(async (v) => {
-					this.plugin.settings.hideInReading = v;
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-				}),
-			);
-
-		new Setting(containerEl).setName("Buttons").setHeading();
-		containerEl.createDiv({
-			cls: "format-bar-hint",
-			text: "Choose which buttons appear and in what order.",
-		});
-
-		const list = containerEl.createDiv({ cls: "format-bar-list" });
-		this.renderList(list);
-
-		new Setting(containerEl)
-			.setName("Reset buttons to default")
-			.setDesc("Restores the original order and turns every button on.")
-			.addButton((b) =>
-				b.setButtonText("Reset").onClick(async () => {
-					this.plugin.settings.buttons = defaultButtons();
-					await this.plugin.saveSettings();
-					this.plugin.refreshAll();
-					this.renderList(list);
-				}),
-			);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: "Show toolbar",
+				desc: "Show the formatting toolbar above the editor.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(this.plugin.settings.showToolbar).onChange(async (v) => {
+							this.plugin.settings.showToolbar = v;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAll();
+						}),
+					);
+				},
+			},
+			{
+				name: "Compact buttons",
+				desc: "Less padding between buttons.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(this.plugin.settings.compact).onChange(async (v) => {
+							this.plugin.settings.compact = v;
+							await this.plugin.saveSettings();
+							this.plugin.refreshAll();
+						}),
+					);
+				},
+			},
+			{
+				name: "Hide in reading view",
+				desc: "Hide the toolbar in reading view. When off, the toolbar stays visible there with its buttons greyed out.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t
+							.setValue(this.plugin.settings.hideInReading)
+							.onChange(async (v) => {
+								this.plugin.settings.hideInReading = v;
+								await this.plugin.saveSettings();
+								this.plugin.refreshAll();
+							}),
+					);
+				},
+			},
+			{
+				type: "group",
+				heading: "Buttons",
+				items: [
+					{
+						name: "Toolbar buttons",
+						desc: "Choose which buttons appear and in what order.",
+						render: (setting) => {
+							const list = createDiv({ cls: "format-bar-list" });
+							setting.settingEl.insertAdjacentElement("afterend", list);
+							this.listEl = list;
+							this.renderList(list);
+							return () => {
+								list.remove();
+								if (this.listEl === list) this.listEl = null;
+							};
+						},
+					},
+					{
+						name: "Reset buttons to default",
+						desc: "Restores the original order and turns every button on.",
+						render: (setting) => {
+							setting.addButton((b) =>
+								b.setButtonText("Reset").onClick(async () => {
+									this.plugin.settings.buttons = defaultButtons();
+									await this.plugin.saveSettings();
+									this.plugin.refreshAll();
+									if (this.listEl) this.renderList(this.listEl);
+								}),
+							);
+						},
+					},
+				],
+			},
+		];
 	}
 
 	/**

@@ -1,8 +1,8 @@
 {
 	"id": "image-tidy",
 	"name": "Image Tidy",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
+	"version": "1.0.1",
+	"minAppVersion": "1.13.0",
 	"description": "Resize, align, caption and zoom images from a small toolbar in the editor.",
 	"author": "Dev Das",
 	"isDesktopOnly": false

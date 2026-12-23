@@ -1,5 +1,4 @@
 import {
-	App,
 	Editor,
 	MarkdownPostProcessorContext,
 	MarkdownRenderChild,
@@ -7,7 +6,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
 	TFile,
 } from "obsidian";
 import {
@@ -323,22 +322,15 @@ export default class TableOfContentsPlugin extends Plugin {
 
 class TocSettingTab extends PluginSettingTab {
 	private plugin: TableOfContentsPlugin;
+	private minDropdown: ValueSetter | null = null;
+	private maxDropdown: ValueSetter | null = null;
 
-	constructor(app: App, plugin: TableOfContentsPlugin) {
+	constructor(app: TableOfContentsPlugin["app"], plugin: TableOfContentsPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl).setName("Defaults").setHeading();
-		containerEl.createDiv({
-			cls: "setting-item-description toc-settings-note",
-			text: "A block's own options override these.",
-		});
-
+	getSettingDefinitions(): SettingDefinitionItem[] {
 		const levels: Record<string, string> = {
 			"1": "1",
 			"2": "2",
@@ -348,77 +340,98 @@ class TocSettingTab extends PluginSettingTab {
 			"6": "6",
 		};
 
-		const dropdowns: { min: ValueSetter | null; max: ValueSetter | null } = {
-			min: null,
-			max: null,
-		};
-
-		new Setting(containerEl)
-			.setName("Minimum heading level")
-			.addDropdown((dd) => {
-				dropdowns.min = dd;
-				dd.addOptions(levels)
-					.setValue(String(this.plugin.settings.minLevel))
-					.onChange(async (value) => {
-						const fixed = clampLevels(
-							parseInt(value, 10),
-							this.plugin.settings.maxLevel,
-							"min"
-						);
-						this.plugin.settings.minLevel = fixed.min;
-						this.plugin.settings.maxLevel = fixed.max;
-						if (dropdowns.max) dropdowns.max.setValue(String(fixed.max));
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
-			.setName("Maximum heading level")
-			.addDropdown((dd) => {
-				dropdowns.max = dd;
-				dd.addOptions(levels)
-					.setValue(String(this.plugin.settings.maxLevel))
-					.onChange(async (value) => {
-						const fixed = clampLevels(
-							this.plugin.settings.minLevel,
-							parseInt(value, 10),
-							"max"
-						);
-						this.plugin.settings.minLevel = fixed.min;
-						this.plugin.settings.maxLevel = fixed.max;
-						if (dropdowns.min) dropdowns.min.setValue(String(fixed.min));
-						await this.plugin.saveSettings();
-					});
-			});
-
-		new Setting(containerEl)
-			.setName("Default title")
-			.addText((text) =>
-				text
-					.setPlaceholder("Empty")
-					.setValue(this.plugin.settings.title)
-					.onChange(async (value) => {
-						this.plugin.settings.title = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Numbered list")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.numbered).onChange(async (value) => {
-					this.plugin.settings.numbered = value;
-					await this.plugin.saveSettings();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Collapse nested levels")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.collapse).onChange(async (value) => {
-					this.plugin.settings.collapse = value;
-					await this.plugin.saveSettings();
-				})
-			);
+		return [
+			{
+				type: "group",
+				heading: "Defaults",
+				items: [
+					{
+						name: "Default options",
+						desc: "A block's own options override these.",
+						render: () => {
+							// Description only, no control.
+						},
+					},
+					{
+						name: "Minimum heading level",
+						render: (setting) => {
+							setting.addDropdown((dd) => {
+								this.minDropdown = dd;
+								dd.addOptions(levels)
+									.setValue(String(this.plugin.settings.minLevel))
+									.onChange(async (value) => {
+										const fixed = clampLevels(
+											parseInt(value, 10),
+											this.plugin.settings.maxLevel,
+											"min"
+										);
+										this.plugin.settings.minLevel = fixed.min;
+										this.plugin.settings.maxLevel = fixed.max;
+										if (this.maxDropdown) this.maxDropdown.setValue(String(fixed.max));
+										await this.plugin.saveSettings();
+									});
+							});
+						},
+					},
+					{
+						name: "Maximum heading level",
+						render: (setting) => {
+							setting.addDropdown((dd) => {
+								this.maxDropdown = dd;
+								dd.addOptions(levels)
+									.setValue(String(this.plugin.settings.maxLevel))
+									.onChange(async (value) => {
+										const fixed = clampLevels(
+											this.plugin.settings.minLevel,
+											parseInt(value, 10),
+											"max"
+										);
+										this.plugin.settings.minLevel = fixed.min;
+										this.plugin.settings.maxLevel = fixed.max;
+										if (this.minDropdown) this.minDropdown.setValue(String(fixed.min));
+										await this.plugin.saveSettings();
+									});
+							});
+						},
+					},
+					{
+						name: "Default title",
+						render: (setting) => {
+							setting.addText((text) =>
+								text
+									.setPlaceholder("Empty")
+									.setValue(this.plugin.settings.title)
+									.onChange(async (value) => {
+										this.plugin.settings.title = value;
+										await this.plugin.saveSettings();
+									})
+							);
+						},
+					},
+					{
+						name: "Numbered list",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.numbered).onChange(async (value) => {
+									this.plugin.settings.numbered = value;
+									await this.plugin.saveSettings();
+								})
+							);
+						},
+					},
+					{
+						name: "Collapse nested levels",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.collapse).onChange(async (value) => {
+									this.plugin.settings.collapse = value;
+									await this.plugin.saveSettings();
+								})
+							);
+						},
+					},
+				],
+			},
+		];
 	}
 }

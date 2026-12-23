@@ -1,8 +1,8 @@
 {
 	"id": "columns",
 	"name": "Columns",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
+	"version": "1.0.1",
+	"minAppVersion": "1.13.0",
 	"description": "Lay out a block of notes in two or three columns that collapse on narrow screens.",
 	"author": "Dev Das",
 	"isDesktopOnly": false

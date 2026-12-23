@@ -5,7 +5,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
 	TFile,
 	debounce,
 } from "obsidian";
@@ -395,94 +395,125 @@ class WordCountSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl).setName("Display").setHeading();
-
-		new Setting(containerEl)
-			.setName("Show reading time in status bar")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.showReadingTime).onChange(async (value) => {
-					this.plugin.settings.showReadingTime = value;
-					await this.plugin.saveSettings();
-					this.plugin.refresh();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Show character count in status bar")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.showCharacters).onChange(async (value) => {
-					this.plugin.settings.showCharacters = value;
-					await this.plugin.saveSettings();
-					this.plugin.refresh();
-				})
-			);
-
-		new Setting(containerEl).setName("Counting").setHeading();
-
-		const speedSetting = new Setting(containerEl)
-			.setName("Reading speed")
-			.setDesc("Words per minute.");
-		const errorEl = speedSetting.descEl.createDiv({ cls: "wcrt-error" });
-		speedSetting.addText((text) => {
-			text.inputEl.type = "number";
-			text.inputEl.min = "1";
-			text.setPlaceholder(String(DEFAULT_READING_SPEED));
-			text.setValue(String(this.plugin.settings.readingSpeed));
-			text.onChange(async (value) => {
-				const parsed = parseReadingSpeedInput(value);
-				if (parsed === null) {
-					// Keep the last valid speed while the user is still typing.
-					errorEl.setText("Enter a number above 0.");
-					return;
-				}
-				errorEl.setText("");
-				this.plugin.settings.readingSpeed = parsed;
-				await this.plugin.saveSettings();
-				this.plugin.refresh();
-			});
-			this.plugin.registerDomEvent(text.inputEl, "blur", async () => {
-				if (parseReadingSpeedInput(text.inputEl.value) === null) {
-					this.plugin.settings.readingSpeed = DEFAULT_READING_SPEED;
-					text.setValue(String(DEFAULT_READING_SPEED));
-					await this.plugin.saveSettings();
-					this.plugin.refresh();
-				}
-				errorEl.setText("");
-			});
-		});
-
-		new Setting(containerEl)
-			.setName("Count words in code blocks")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.countCode).onChange(async (value) => {
-					this.plugin.settings.countCode = value;
-					await this.plugin.saveSettings();
-					this.plugin.refresh();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Count words in front matter")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.countFrontMatter).onChange(async (value) => {
-					this.plugin.settings.countFrontMatter = value;
-					await this.plugin.saveSettings();
-					this.plugin.refresh();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Count words in comments (%% %%)")
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.countComments).onChange(async (value) => {
-					this.plugin.settings.countComments = value;
-					await this.plugin.saveSettings();
-					this.plugin.refresh();
-				})
-			);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				type: "group",
+				heading: "Display",
+				items: [
+					{
+						name: "Show reading time in status bar",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.showReadingTime).onChange(async (value) => {
+									this.plugin.settings.showReadingTime = value;
+									await this.plugin.saveSettings();
+									this.plugin.refresh();
+								})
+							);
+						},
+					},
+					{
+						name: "Show character count in status bar",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.showCharacters).onChange(async (value) => {
+									this.plugin.settings.showCharacters = value;
+									await this.plugin.saveSettings();
+									this.plugin.refresh();
+								})
+							);
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Counting",
+				items: [
+					{
+						name: "Reading speed",
+						desc: "Words per minute.",
+						render: (setting) => {
+							const errorEl = setting.descEl.createDiv({ cls: "wcrt-error" });
+							let inputEl: HTMLInputElement | null = null;
+							let onBlur: (() => void) | null = null;
+							setting.addText((text) => {
+								inputEl = text.inputEl;
+								text.inputEl.type = "number";
+								text.inputEl.min = "1";
+								text.setPlaceholder(String(DEFAULT_READING_SPEED));
+								text.setValue(String(this.plugin.settings.readingSpeed));
+								text.onChange(async (value) => {
+									const parsed = parseReadingSpeedInput(value);
+									if (parsed === null) {
+										// Keep the last valid speed while the user is still typing.
+										errorEl.setText("Enter a number above 0.");
+										return;
+									}
+									errorEl.setText("");
+									this.plugin.settings.readingSpeed = parsed;
+									await this.plugin.saveSettings();
+									this.plugin.refresh();
+								});
+								onBlur = () => {
+									void (async () => {
+										if (parseReadingSpeedInput(text.inputEl.value) === null) {
+											this.plugin.settings.readingSpeed = DEFAULT_READING_SPEED;
+											text.setValue(String(DEFAULT_READING_SPEED));
+											await this.plugin.saveSettings();
+											this.plugin.refresh();
+										}
+										errorEl.setText("");
+									})();
+								};
+								text.inputEl.addEventListener("blur", onBlur);
+							});
+							return () => {
+								if (inputEl && onBlur) {
+									inputEl.removeEventListener("blur", onBlur);
+								}
+							};
+						},
+					},
+					{
+						name: "Count words in code blocks",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.countCode).onChange(async (value) => {
+									this.plugin.settings.countCode = value;
+									await this.plugin.saveSettings();
+									this.plugin.refresh();
+								})
+							);
+						},
+					},
+					{
+						name: "Count words in front matter",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.countFrontMatter).onChange(async (value) => {
+									this.plugin.settings.countFrontMatter = value;
+									await this.plugin.saveSettings();
+									this.plugin.refresh();
+								})
+							);
+						},
+					},
+					{
+						name: "Count words in comments (%% %%)",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle.setValue(this.plugin.settings.countComments).onChange(async (value) => {
+									this.plugin.settings.countComments = value;
+									await this.plugin.saveSettings();
+									this.plugin.refresh();
+								})
+							);
+						},
+					},
+				],
+			},
+		];
 	}
 }

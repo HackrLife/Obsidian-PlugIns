@@ -124,12 +124,6 @@
 }
 
 /* Settings list */
-.format-bar-hint {
-	font-size: var(--font-ui-small);
-	color: var(--text-muted);
-	margin-bottom: 8px;
-}
-
 .format-bar-list {
 	margin-bottom: 12px;
 }

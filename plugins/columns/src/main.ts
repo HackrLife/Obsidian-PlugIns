@@ -7,7 +7,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
 } from "obsidian";
 import {
 	ColumnsSettings,
@@ -215,62 +215,73 @@ class ColumnsSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl).setName("Layout").setHeading();
-
-		new Setting(containerEl)
-			.setName("Stack columns below width")
-			.setDesc("Columns stack into one when the block is narrower than this many pixels.")
-			.addSlider((slider) =>
-				slider
-					.setLimits(400, 900, 10)
-					.setValue(this.plugin.settings.stackWidth)
-					.setDynamicTooltip()
-					.onChange(async (value) => {
-						this.plugin.settings.stackWidth = clampStackWidth(value);
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName("Gap between columns")
-			.addDropdown((dropdown) =>
-				dropdown
-					.addOption("small", "Small")
-					.addOption("medium", "Medium")
-					.addOption("large", "Large")
-					.setValue(this.plugin.settings.gap)
-					.onChange(async (value) => {
-						this.plugin.settings.gap = normaliseGap(value);
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName("Show a thin divider line between columns")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showDivider)
-					.onChange(async (value) => {
-						this.plugin.settings.showDivider = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName("Default ratio for new blocks")
-			.setDesc("For example 2:1. Leave empty for equal widths.")
-			.addText((text) =>
-				text
-					.setPlaceholder("Equal widths")
-					.setValue(this.plugin.settings.defaultRatio)
-					.onChange(async (value) => {
-						this.plugin.settings.defaultRatio = value.trim();
-						await this.plugin.saveSettings();
-					}),
-			);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				type: "group",
+				heading: "Layout",
+				items: [
+					{
+						name: "Stack columns below width",
+						desc: "Columns stack into one when the block is narrower than this many pixels.",
+						render: (setting) => {
+							setting.addSlider((slider) =>
+								slider
+									.setLimits(400, 900, 10)
+									.setValue(this.plugin.settings.stackWidth)
+									.onChange(async (value) => {
+										this.plugin.settings.stackWidth = clampStackWidth(value);
+										await this.plugin.saveSettings();
+									}),
+							);
+						},
+					},
+					{
+						name: "Gap between columns",
+						render: (setting) => {
+							setting.addDropdown((dropdown) =>
+								dropdown
+									.addOption("small", "Small")
+									.addOption("medium", "Medium")
+									.addOption("large", "Large")
+									.setValue(this.plugin.settings.gap)
+									.onChange(async (value) => {
+										this.plugin.settings.gap = normaliseGap(value);
+										await this.plugin.saveSettings();
+									}),
+							);
+						},
+					},
+					{
+						name: "Show a thin divider line between columns",
+						render: (setting) => {
+							setting.addToggle((toggle) =>
+								toggle
+									.setValue(this.plugin.settings.showDivider)
+									.onChange(async (value) => {
+										this.plugin.settings.showDivider = value;
+										await this.plugin.saveSettings();
+									}),
+							);
+						},
+					},
+					{
+						name: "Default ratio for new blocks",
+						desc: "For example 2:1. Leave empty for equal widths.",
+						render: (setting) => {
+							setting.addText((text) =>
+								text
+									.setPlaceholder("Equal widths")
+									.setValue(this.plugin.settings.defaultRatio)
+									.onChange(async (value) => {
+										this.plugin.settings.defaultRatio = value.trim();
+										await this.plugin.saveSettings();
+									}),
+							);
+						},
+					},
+				],
+			},
+		];
 	}
 }

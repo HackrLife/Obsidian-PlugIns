@@ -1,6 +1,6 @@
 {
 	"name": "table-of-contents",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Insert a table of contents block that updates as you write.",
 	"main": "main.js",
 	"private": true,

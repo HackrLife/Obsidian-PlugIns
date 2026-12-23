@@ -8,7 +8,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
 	TFile,
 } from "obsidian";
 import type { EditorView } from "@codemirror/view";
@@ -1090,104 +1090,143 @@ class ViewerModal extends Modal {
 
 class ImageTidySettingTab extends PluginSettingTab {
 	private plugin: ImageTidyPlugin;
+	private presetMessage: HTMLElement | null = null;
 
 	constructor(app: App, plugin: ImageTidyPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl).setName("Size").setHeading();
-
-		const presetSetting = new Setting(containerEl)
-			.setName("Size presets")
-			.setDesc("Widths in pixels, separated by commas");
-		const message = containerEl.createDiv({ cls: "image-tidy-setting-message" });
-		presetSetting.addText((text) => {
-			text.setPlaceholder("200, 400, 600, 800");
-			text.setValue(formatPresets(this.plugin.settings.presets));
-			text.onChange(async (value) => {
-				const result = parsePresets(value);
-				if (result.presets.length === 0) {
-					message.removeClass("is-info");
-					message.setText(
-						value.trim() === ""
-							? "Add at least one width from 20 to 4000. The previous list stays in use."
-							: "No valid width found. Use whole numbers from 20 to 4000. The previous list stays in use."
-					);
-					return;
-				}
-				if (result.invalid.length > 0) {
-					message.removeClass("is-info");
-					message.setText("Ignored: " + result.invalid.join(", ") + ". Use whole numbers from 20 to 4000.");
-				} else {
-					message.setText("");
-				}
-				this.plugin.settings.presets = result.presets;
-				await this.plugin.saveSettings();
-			});
-		});
-
-		new Setting(containerEl).setName("Layout").setHeading();
-
-		new Setting(containerEl)
-			.setName("Default alignment")
-			.setDesc("Used for resized or captioned images that have no alignment of their own")
-			.addDropdown((dd) => {
-				dd.addOption("left", "Left");
-				dd.addOption("center", "Centre");
-				dd.addOption("right", "Right");
-				dd.setValue(this.plugin.settings.defaultAlignment);
-				dd.onChange(async (value) => {
-					if (value === "left" || value === "center" || value === "right") {
-						this.plugin.settings.defaultAlignment = value;
-						await this.plugin.saveSettings();
-					}
-				});
-			});
-
-		new Setting(containerEl).setName("Show caption under image").addToggle((tg) => {
-			tg.setValue(this.plugin.settings.showCaption);
-			tg.onChange(async (value) => {
-				this.plugin.settings.showCaption = value;
-				await this.plugin.saveSettings();
-			});
-		});
-
-		new Setting(containerEl).setName("Behaviour").setHeading();
-
-		new Setting(containerEl).setName("Show toolbar").addDropdown((dd) => {
-			dd.addOption("hover", "On hover");
-			dd.addOption("click", "On click only");
-			dd.setValue(this.plugin.settings.toolbarMode);
-			dd.onChange(async (value) => {
-				if (value === "hover" || value === "click") {
-					this.plugin.settings.toolbarMode = value;
-					await this.plugin.saveSettings();
-				}
-			});
-		});
-
-		new Setting(containerEl).setName("Zoom with mouse wheel in viewer").addToggle((tg) => {
-			tg.setValue(this.plugin.settings.wheelZoom);
-			tg.onChange(async (value) => {
-				this.plugin.settings.wheelZoom = value;
-				await this.plugin.saveSettings();
-			});
-		});
-
-		new Setting(containerEl).setName("Reset all to defaults").addButton((btn) => {
-			btn.setButtonText("Reset");
-			btn.onClick(async () => {
-				this.plugin.settings = sanitizeSettings(null);
-				await this.plugin.saveSettings();
-				message.setText("");
-				this.display();
-				new Notice("Settings reset");
-			});
-		});
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				type: "group",
+				heading: "Size",
+				items: [
+					{
+						name: "Size presets",
+						desc: "Widths in pixels, separated by commas",
+						render: (setting) => {
+							const message = createDiv({ cls: "image-tidy-setting-message" });
+							setting.settingEl.after(message);
+							this.presetMessage = message;
+							setting.addText((text) => {
+								text.setPlaceholder("200, 400, 600, 800");
+								text.setValue(formatPresets(this.plugin.settings.presets));
+								text.onChange(async (value) => {
+									const result = parsePresets(value);
+									if (result.presets.length === 0) {
+										message.removeClass("is-info");
+										message.setText(
+											value.trim() === ""
+												? "Add at least one width from 20 to 4000. The previous list stays in use."
+												: "No valid width found. Use whole numbers from 20 to 4000. The previous list stays in use."
+										);
+										return;
+									}
+									if (result.invalid.length > 0) {
+										message.removeClass("is-info");
+										message.setText("Ignored: " + result.invalid.join(", ") + ". Use whole numbers from 20 to 4000.");
+									} else {
+										message.setText("");
+									}
+									this.plugin.settings.presets = result.presets;
+									await this.plugin.saveSettings();
+								});
+							});
+							return () => {
+								message.remove();
+								if (this.presetMessage === message) this.presetMessage = null;
+							};
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Layout",
+				items: [
+					{
+						name: "Default alignment",
+						desc: "Used for resized or captioned images that have no alignment of their own",
+						render: (setting) => {
+							setting.addDropdown((dd) => {
+								dd.addOption("left", "Left");
+								dd.addOption("center", "Centre");
+								dd.addOption("right", "Right");
+								dd.setValue(this.plugin.settings.defaultAlignment);
+								dd.onChange(async (value) => {
+									if (value === "left" || value === "center" || value === "right") {
+										this.plugin.settings.defaultAlignment = value;
+										await this.plugin.saveSettings();
+									}
+								});
+							});
+						},
+					},
+					{
+						name: "Show caption under image",
+						render: (setting) => {
+							setting.addToggle((tg) => {
+								tg.setValue(this.plugin.settings.showCaption);
+								tg.onChange(async (value) => {
+									this.plugin.settings.showCaption = value;
+									await this.plugin.saveSettings();
+								});
+							});
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Behaviour",
+				items: [
+					{
+						name: "Show toolbar",
+						render: (setting) => {
+							setting.addDropdown((dd) => {
+								dd.addOption("hover", "On hover");
+								dd.addOption("click", "On click only");
+								dd.setValue(this.plugin.settings.toolbarMode);
+								dd.onChange(async (value) => {
+									if (value === "hover" || value === "click") {
+										this.plugin.settings.toolbarMode = value;
+										await this.plugin.saveSettings();
+									}
+								});
+							});
+						},
+					},
+					{
+						name: "Zoom with mouse wheel in viewer",
+						render: (setting) => {
+							setting.addToggle((tg) => {
+								tg.setValue(this.plugin.settings.wheelZoom);
+								tg.onChange(async (value) => {
+									this.plugin.settings.wheelZoom = value;
+									await this.plugin.saveSettings();
+								});
+							});
+						},
+					},
+					{
+						name: "Reset all to defaults",
+						render: (setting) => {
+							setting.addButton((btn) => {
+								btn.setButtonText("Reset");
+								btn.onClick(async () => {
+									this.plugin.settings = sanitizeSettings(null);
+									await this.plugin.saveSettings();
+									this.presetMessage?.setText("");
+									this.update();
+									new Notice("Settings reset");
+								});
+							});
+						},
+					},
+				],
+			},
+		];
 	}
 }

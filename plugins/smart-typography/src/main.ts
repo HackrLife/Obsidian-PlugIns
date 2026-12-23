@@ -4,7 +4,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
 } from "obsidian";
 import { EditorState, Extension, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -277,63 +277,59 @@ class SmartTypographySettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		let noticeEl: HTMLElement | null = null;
-
-		const addToggle = (
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		const toggleItem = (
 			name: string,
 			desc: string,
 			key: keyof SmartTypographySettings
-		): void => {
-			new Setting(containerEl)
-				.setName(name)
-				.setDesc(desc)
-				.addToggle((toggle) =>
+		): SettingDefinitionItem => ({
+			name,
+			desc,
+			render: (setting) => {
+				setting.addToggle((toggle) =>
 					toggle.setValue(this.plugin.settings[key]).onChange(async (value) => {
 						this.plugin.settings[key] = value;
 						await this.plugin.saveSettings();
-						if (noticeEl) this.renderNotice(noticeEl);
+						this.refreshDomState();
 					})
 				);
-		};
+			},
+		});
 
-		addToggle(
-			"Convert as you type",
-			"Replace punctuation while you type. Convert selection works either way.",
-			"convertAsYouType"
-		);
-		addToggle(
-			"Curly double quotes",
-			"Turn straight double quotes into curly quotes.",
-			"doubleQuotes"
-		);
-		addToggle(
-			"Curly single quotes and apostrophes",
-			"Turn straight single quotes and apostrophes into curly ones.",
-			"singleQuotes"
-		);
-		addToggle(
-			"Double hyphen to en dash",
-			"Turn two hyphens in a row into an en dash.",
-			"enDash"
-		);
-		addToggle(
-			"Three dots to ellipsis",
-			"Turn three dots in a row into an ellipsis character.",
-			"ellipsis"
-		);
-
-		noticeEl = containerEl.createDiv({ cls: "smart-typography-empty" });
-		this.renderNotice(noticeEl);
-	}
-
-	private renderNotice(el: HTMLElement): void {
-		el.empty();
-		if (!anyRuleOn(this.plugin.settings)) {
-			el.setText("All rules are off. Nothing will be changed.");
-		}
+		return [
+			toggleItem(
+				"Convert as you type",
+				"Replace punctuation while you type. Convert selection works either way.",
+				"convertAsYouType"
+			),
+			toggleItem(
+				"Curly double quotes",
+				"Turn straight double quotes into curly quotes.",
+				"doubleQuotes"
+			),
+			toggleItem(
+				"Curly single quotes and apostrophes",
+				"Turn straight single quotes and apostrophes into curly ones.",
+				"singleQuotes"
+			),
+			toggleItem(
+				"Double hyphen to en dash",
+				"Turn two hyphens in a row into an en dash.",
+				"enDash"
+			),
+			toggleItem(
+				"Three dots to ellipsis",
+				"Turn three dots in a row into an ellipsis character.",
+				"ellipsis"
+			),
+			{
+				name: "All rules are off. Nothing will be changed.",
+				searchable: false,
+				visible: () => !anyRuleOn(this.plugin.settings),
+				render: () => {
+					// Text only; the name above is the notice.
+				},
+			},
+		];
 	}
 }

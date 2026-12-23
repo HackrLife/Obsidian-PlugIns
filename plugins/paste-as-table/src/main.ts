@@ -6,7 +6,7 @@ import {
 	Notice,
 	Plugin,
 	PluginSettingTab,
-	Setting,
+	SettingDefinitionItem,
 } from "obsidian";
 import {
 	DEFAULT_SETTINGS,
@@ -232,7 +232,7 @@ export default class PasteAsTablePlugin extends Plugin {
 			}
 		});
 
-		const fragment = document.createDocumentFragment();
+		const fragment = createFragment();
 		fragment.appendChild(wrap);
 		this.activeNotice = new Notice(fragment, this.settings.noticeSeconds * 1000);
 	}
@@ -261,70 +261,77 @@ class PasteAsTableSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Convert on paste")
-			.setDesc("Turn pasted spreadsheet cells into a Markdown table.")
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.convertOnPaste).onChange(async (v) => {
-					this.plugin.settings.convertOnPaste = v;
-					await this.plugin.saveSettings();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Treat first row as header")
-			.setDesc("Use the first pasted row as the table header.")
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.firstRowHeader).onChange(async (v) => {
-					this.plugin.settings.firstRowHeader = v;
-					await this.plugin.saveSettings();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Right-align number columns")
-			.setDesc("Align columns that contain only numbers to the right.")
-			.addToggle((t) =>
-				t.setValue(this.plugin.settings.rightAlignNumbers).onChange(async (v) => {
-					this.plugin.settings.rightAlignNumbers = v;
-					await this.plugin.saveSettings();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName("Notice duration")
-			.setDesc("How long the undo notice stays visible, in seconds.")
-			.addSlider((s) =>
-				s
-					.setLimits(2, 10, 1)
-					.setValue(this.plugin.settings.noticeSeconds)
-					.setDynamicTooltip()
-					.onChange(async (v) => {
-						this.plugin.settings.noticeSeconds = v;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Minimum size to convert")
-			.setDesc(
-				"Smaller pastes are inserted as plain text. A single cell, or a single line with no tab, is always plain text."
-			)
-			.addDropdown((d) =>
-				d
-					.addOption("2cells", "2 cells")
-					.addOption("2rows", "2 rows")
-					.addOption("2rows2cols", "2 rows and 2 columns")
-					.setValue(this.plugin.settings.minSize)
-					.onChange(async (v) => {
-						if (!isMinSize(v)) return;
-						this.plugin.settings.minSize = v;
-						await this.plugin.saveSettings();
-					})
-			);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: "Convert on paste",
+				desc: "Turn pasted spreadsheet cells into a Markdown table.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(this.plugin.settings.convertOnPaste).onChange(async (v) => {
+							this.plugin.settings.convertOnPaste = v;
+							await this.plugin.saveSettings();
+						})
+					);
+				},
+			},
+			{
+				name: "Treat first row as header",
+				desc: "Use the first pasted row as the table header.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(this.plugin.settings.firstRowHeader).onChange(async (v) => {
+							this.plugin.settings.firstRowHeader = v;
+							await this.plugin.saveSettings();
+						})
+					);
+				},
+			},
+			{
+				name: "Right-align number columns",
+				desc: "Align columns that contain only numbers to the right.",
+				render: (setting) => {
+					setting.addToggle((t) =>
+						t.setValue(this.plugin.settings.rightAlignNumbers).onChange(async (v) => {
+							this.plugin.settings.rightAlignNumbers = v;
+							await this.plugin.saveSettings();
+						})
+					);
+				},
+			},
+			{
+				name: "Notice duration",
+				desc: "How long the undo notice stays visible, in seconds.",
+				render: (setting) => {
+					setting.addSlider((s) =>
+						s
+							.setLimits(2, 10, 1)
+							.setValue(this.plugin.settings.noticeSeconds)
+							.onChange(async (v) => {
+								this.plugin.settings.noticeSeconds = v;
+								await this.plugin.saveSettings();
+							})
+					);
+				},
+			},
+			{
+				name: "Minimum size to convert",
+				desc: "Smaller pastes are inserted as plain text. A single cell, or a single line with no tab, is always plain text.",
+				render: (setting) => {
+					setting.addDropdown((d) =>
+						d
+							.addOption("2cells", "2 cells")
+							.addOption("2rows", "2 rows")
+							.addOption("2rows2cols", "2 rows and 2 columns")
+							.setValue(this.plugin.settings.minSize)
+							.onChange(async (v) => {
+								if (!isMinSize(v)) return;
+								this.plugin.settings.minSize = v;
+								await this.plugin.saveSettings();
+							})
+					);
+				},
+			},
+		];
 	}
 }

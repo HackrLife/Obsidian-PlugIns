@@ -1,8 +1,8 @@
 {
 	"id": "table-of-contents",
 	"name": "Table of Contents",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.0",
+	"version": "1.0.1",
+	"minAppVersion": "1.13.0",
 	"description": "Insert a table of contents block that updates as you write.",
 	"author": "Dev Das",
 	"isDesktopOnly": false
